@@ -8,7 +8,7 @@ from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
-
+    use_sim_time = LaunchConfiguration('use_sim_time')
     pkg_bme_gazebo_sensors = get_package_share_directory('bme_gazebo_sensors')
     pkg_erl1 = get_package_share_directory('erl1')
 
@@ -36,12 +36,12 @@ def generate_launch_description():
     )
 
     x_arg = DeclareLaunchArgument(
-        'x', default_value='0.0',
+        'x', default_value='1.0',
         description='x coordinate of spawned robot'
     )
 
     y_arg = DeclareLaunchArgument(
-        'y', default_value='0.0',
+        'y', default_value='1.0',
         description='y coordinate of spawned robot'
     )
 
@@ -78,7 +78,7 @@ def generate_launch_description():
         arguments=['-d', PathJoinSubstitution([pkg_bme_gazebo_sensors, 'rviz', LaunchConfiguration('rviz_config')])],
         condition=IfCondition(LaunchConfiguration('rviz')),
         parameters=[
-            {'use_sim_time': LaunchConfiguration('use_sim_time')},
+            {'use_sim_time': use_sim_time},
         ]
     )
 
@@ -93,7 +93,7 @@ def generate_launch_description():
         ],
         output="screen",
         parameters=[
-            {'use_sim_time': LaunchConfiguration('use_sim_time')},
+            {'use_sim_time': use_sim_time},
         ]
     )
 
@@ -111,11 +111,11 @@ def generate_launch_description():
             "/camera/camera_info@sensor_msgs/msg/CameraInfo@gz.msgs.CameraInfo",
             "imu@sensor_msgs/msg/Imu@gz.msgs.IMU",
             "/navsat@sensor_msgs/msg/NavSatFix@gz.msgs.NavSat",
-
+            "/scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan"
         ],
         output="screen",
         parameters=[
-            {'use_sim_time': LaunchConfiguration('use_sim_time')},
+            {'use_sim_time': use_sim_time},
         ]
     )
 
@@ -126,7 +126,7 @@ def generate_launch_description():
         output='screen',
         parameters=[
             {'robot_description': Command(['xacro', ' ', urdf_file_path]),
-             'use_sim_time': LaunchConfiguration('use_sim_time')},
+             'use_sim_time': True},
         ],
         remappings=[
             ('/tf', 'tf'),
@@ -141,7 +141,7 @@ def generate_launch_description():
         output='screen',
         parameters=[
             os.path.join(pkg_bme_gazebo_sensors, 'config', 'ekf.yaml'),
-            {'use_sim_time': LaunchConfiguration('use_sim_time')},
+            {'use_sim_time': use_sim_time},
             ]
 )
 
@@ -150,6 +150,7 @@ def generate_launch_description():
 
     launchDescriptionObject.add_action(rviz_launch_arg)
     launchDescriptionObject.add_action(rviz_config_arg)
+    launchDescriptionObject.add_action(rviz_node)
     launchDescriptionObject.add_action(world_arg)
     launchDescriptionObject.add_action(model_arg)
     launchDescriptionObject.add_action(x_arg)
@@ -157,7 +158,7 @@ def generate_launch_description():
     launchDescriptionObject.add_action(yaw_arg)
     launchDescriptionObject.add_action(sim_time_arg)
     launchDescriptionObject.add_action(world_launch)
-    launchDescriptionObject.add_action(rviz_node)
+
     launchDescriptionObject.add_action(spawn_urdf_node)
     launchDescriptionObject.add_action(gz_bridge_node)
     launchDescriptionObject.add_action(robot_state_publisher_node)
